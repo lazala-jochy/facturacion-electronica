@@ -1796,7 +1796,7 @@ export default function Clients() {
                               ) : null}
                             </div>
                           ) : (
-                            <div className="flex items-center gap-1.5">
+                            <div className="flex flex-col items-start gap-0.5">
                               <span>
                                 {cot
                                   ? cot.ecf_number?.trim() ||
@@ -1807,12 +1807,12 @@ export default function Clients() {
                                 <button
                                   type="button"
                                   title="Cambiar número de secuencia"
-                                  className="text-slate-400 hover:text-[#0b57d0]"
+                                  className="flex items-center gap-1 rounded text-[10px] font-semibold text-slate-500 hover:text-[#0b57d0] hover:underline"
                                   onClick={() => startEditSeq(cot)}
                                 >
                                   <svg
                                     xmlns="http://www.w3.org/2000/svg"
-                                    className="h-3.5 w-3.5"
+                                    className="h-3 w-3"
                                     fill="none"
                                     viewBox="0 0 24 24"
                                     stroke="currentColor"
@@ -1824,6 +1824,7 @@ export default function Clients() {
                                       d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
                                     />
                                   </svg>
+                                  Editar secuencia
                                 </button>
                               ) : null}
                             </div>
@@ -2561,8 +2562,8 @@ export default function Clients() {
                             ) : null}
                           </div>
                         ) : (
-                          <p className="font-mono text-xs text-slate-800 break-all flex items-center gap-1.5">
-                            <span>
+                          <div className="font-mono text-xs text-slate-800 flex flex-col items-start gap-0.5">
+                            <span className="break-all">
                               {cot
                                 ? cot.ecf_number?.trim() ||
                                   formatEcfNumberDisplay(cot.ecf_tipo, cot.ecf_ncf_seq)
@@ -2572,12 +2573,12 @@ export default function Clients() {
                               <button
                                 type="button"
                                 title="Cambiar número de secuencia"
-                                className="text-slate-400 hover:text-[#0b57d0]"
+                                className="flex items-center gap-1 rounded text-[11px] font-semibold text-slate-500 hover:text-[#0b57d0] hover:underline"
                                 onClick={() => startEditSeq(cot)}
                               >
                                 <svg
                                   xmlns="http://www.w3.org/2000/svg"
-                                  className="h-3.5 w-3.5"
+                                  className="h-3 w-3"
                                   fill="none"
                                   viewBox="0 0 24 24"
                                   stroke="currentColor"
@@ -2589,9 +2590,10 @@ export default function Clients() {
                                     d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
                                   />
                                 </svg>
+                                Editar secuencia
                               </button>
                             ) : null}
-                          </p>
+                          </div>
                         )}
                       </div>
                       <div className="col-span-2 sm:col-span-1">

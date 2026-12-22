@@ -632,18 +632,18 @@ export default function ECF({ company }: { company: AuthCompany }) {
                           ) : null}
                         </div>
                       ) : (
-                        <div className="flex items-center justify-center gap-1.5">
+                        <div className="flex flex-col items-center gap-0.5">
                           <span>{formatEcfNumberDisplay(row.ecf_tipo, row.ecf_ncf_seq ?? undefined)}</span>
                           {row.dgii_status !== "accepted" ? (
                             <button
                               type="button"
                               title="Cambiar número de secuencia"
-                              className="text-slate-400 hover:text-[#0b57d0]"
+                              className="flex items-center gap-1 rounded text-[10px] font-semibold text-slate-500 hover:text-[#0b57d0] hover:underline"
                               onClick={() => startEditSeq(row)}
                             >
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
-                                className="h-3.5 w-3.5"
+                                className="h-3 w-3"
                                 fill="none"
                                 viewBox="0 0 24 24"
                                 stroke="currentColor"
@@ -655,6 +655,7 @@ export default function ECF({ company }: { company: AuthCompany }) {
                                   d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
                                 />
                               </svg>
+                              Editar secuencia
                             </button>
                           ) : null}
                         </div>
