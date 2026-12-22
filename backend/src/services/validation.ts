@@ -75,6 +75,8 @@ const round2 = (value: number) => Number(value.toFixed(2));
 const isPositiveNumber = (value: number) => Number.isFinite(value) && value >= 0;
 /** DGII Decimal18D2ValidationTypeMayor: MontoItem y montos de línea deben ser > 0. */
 const isStrictlyPositive = (value: number) => Number.isFinite(value) && value > 0;
+/** DGII AlfaNum80Validation: NombreItem no admite más de 80 caracteres (rechazo en recepción si se excede). */
+export const ECF_ITEM_DESCRIPTION_MAX_LENGTH = 80;
 
 export const validateEcfPayload = (payload: EcfPayload) => {
   const errors: string[] = [];
@@ -89,6 +91,11 @@ export const validateEcfPayload = (payload: EcfPayload) => {
 
   payload.items.forEach((item, idx) => {
     if (!item.description.trim()) errors.push(`Item ${idx + 1}: descripcion obligatoria.`);
+    else if (item.description.trim().length > ECF_ITEM_DESCRIPTION_MAX_LENGTH) {
+      errors.push(
+        `Item ${idx + 1}: la descripción supera los ${ECF_ITEM_DESCRIPTION_MAX_LENGTH} caracteres permitidos por DGII (tiene ${item.description.trim().length}).`,
+      );
+    }
     if (!item.unit.trim()) errors.push(`Item ${idx + 1}: unidad obligatoria.`);
     if (!isStrictlyPositive(item.quantity)) {
       errors.push(`Item ${idx + 1}: la cantidad debe ser mayor que cero.`);

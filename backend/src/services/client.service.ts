@@ -1,5 +1,8 @@
 import { prisma } from "../prisma";
 import { isValidPhoneFormat } from "../utils/validation";
+import { cotizacionWasSentToDgii } from "./cotizacion.service";
+import { releaseEcfNcfSeqIfUnused } from "./ecfSeq.service";
+import { normalizeDgiiEnvironment } from "../utils/dgiiEnvironment";
 
 export type CreateClientInput = {
   name: string;
@@ -153,14 +156,56 @@ export const clientService = {
         id: clientId,
         companyId,
       },
-      select: { id: true },
+      select: {
+        id: true,
+        company: { select: { dgiiEnvironment: true } },
+        cotizaciones: {
+          select: {
+            id: true,
+            number: true,
+            ecfTipo: true,
+            ecfNcfSeq: true,
+            dgiiStatus: true,
+            dgiiEnvironment: true,
+          },
+        },
+      },
     });
     if (!existing) {
       return { ok: false as const, status: 404, message: "Cliente no encontrado." };
     }
 
-    await prisma.client.delete({
-      where: { id: clientId },
+    // El borrado de Cliente arrastra (cascade) sus cotizaciones a nivel de BD -- sin este chequeo
+    // se perdería silenciosamente un e-CF ya transmitido a DGII en Producción, o se desperdiciaria
+    // para siempre un e-NCF reservado (ver deleteCotizacion en cotizacion.service.ts, mismo caso).
+    const isProduccion = existing.company.dgiiEnvironment === "PRODUCCION";
+    if (isProduccion) {
+      const submitted = existing.cotizaciones.find((c) => cotizacionWasSentToDgii(c.dgiiStatus));
+      if (submitted) {
+        return {
+          ok: false as const,
+          status: 409,
+          message: `No se puede eliminar: la cotización #${submitted.number} de este cliente ya fue enviada a DGII en Producción (aceptada, rechazada o pendiente).`,
+        };
+      }
+    }
+
+    // Orden descendente: `releaseEcfNcfSeqIfUnused` solo retrocede el contador si `seq` sigue
+    // siendo la cima, así que para liberar varias reservas contiguas del mismo cliente hay que
+    // soltar primero la más alta.
+    const cotizacionesPorSeqDesc = [...existing.cotizaciones].sort(
+      (a, b) => (b.ecfNcfSeq ?? -1) - (a.ecfNcfSeq ?? -1),
+    );
+    await prisma.$transaction(async (tx) => {
+      for (const cot of cotizacionesPorSeqDesc) {
+        if (!cotizacionWasSentToDgii(cot.dgiiStatus) && cot.ecfNcfSeq != null) {
+          const environment = normalizeDgiiEnvironment(
+            cot.dgiiEnvironment ?? existing.company.dgiiEnvironment,
+          );
+          await releaseEcfNcfSeqIfUnused(tx, companyId, cot.ecfTipo, environment, cot.ecfNcfSeq);
+        }
+      }
+      await tx.client.delete({ where: { id: clientId } });
     });
 
     return { ok: true as const };

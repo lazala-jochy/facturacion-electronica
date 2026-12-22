@@ -23,6 +23,7 @@ import { formatMoney } from "../utils/money";
 import {
   DEFAULT_ECF_TIPO,
   ECF_CONSUMO_RFCE_THRESHOLD_RD,
+  ECF_ITEM_DESCRIPTION_MAX_LENGTH,
   ECF_TIPO_OPTIONS,
   ECF_TIPO_REQUIERE_REFERENCIA,
   isConsumoMenor250Rfce,
@@ -836,10 +837,22 @@ export default function CotizacionCreate() {
                       <input
                         className="w-full rounded border border-slate-200 px-1 py-0.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-400"
                         value={row.description}
+                        maxLength={ECF_ITEM_DESCRIPTION_MAX_LENGTH}
                         onChange={(e) =>
                           updateItem(row.key, { description: e.target.value })
                         }
                       />
+                      {row.description.length > ECF_ITEM_DESCRIPTION_MAX_LENGTH - 20 && (
+                        <div
+                          className={`mt-0.5 text-right text-[10px] ${
+                            row.description.length >= ECF_ITEM_DESCRIPTION_MAX_LENGTH
+                              ? "text-red-600"
+                              : "text-slate-400"
+                          }`}
+                        >
+                          {row.description.length}/{ECF_ITEM_DESCRIPTION_MAX_LENGTH}
+                        </div>
+                      )}
                     </td>
                     <td className="border border-slate-200 p-0.5 sm:p-1">
                       <input

@@ -15,6 +15,9 @@ export const ECF_TIPO_OPTIONS: Array<{ value: string; label: string }> = [
 
 export const DEFAULT_ECF_TIPO = "31";
 
+/** DGII AlfaNum80Validation: NombreItem no admite más de 80 caracteres (rechazo en recepción si se excede). */
+export const ECF_ITEM_DESCRIPTION_MAX_LENGTH = 80;
+
 /** Umbral DGII: consumo 32 &lt; este monto exige RFCE antes del e-CF íntegro en certificación. */
 export const ECF_CONSUMO_RFCE_THRESHOLD_RD = 250_000;
 
